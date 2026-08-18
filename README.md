@@ -10,110 +10,57 @@
 
 ![Release Readiness Dashboard](assets/dashboard-preview.png)
 
-A small release-management application I built to demonstrate software development and test automation across unit, API, and browser layers.
+# Release Readiness Demo
 
-The dashboard begins with a release that is blocked by a failed smoke test and an open critical defect. As those problems are resolved, the shared release rules recalculate the quality gates and determine whether deployment is allowed.
+**[View on GitHub](https://github.com/Dyremoon/release-readiness-demo)** — an automated regression suite that tests a live website end to end, with a CI/CD pipeline running the full suite on every commit and on a daily schedule.
 
-## Project highlights
-
-- Interactive browser-based release workflow
-- Shared JavaScript business logic used by both the UI and API
-- Node.js REST API with input validation and error handling
-- Unit tests for release rules
-- Playwright API tests for contracts, state changes, and invalid input
-- Playwright UI tests for the critical user workflow
-- GitHub Actions pipeline that tests every change before deployment
-- Published Playwright report with traces, screenshots, and video on failure
-
-## How it works
-
-### Application flow
-
-```text
-User opens the dashboard
-        ↓
-User runs the smoke suite or resolves the critical bug
-        ↓
-The release data changes
-        ↓
-Shared release rules calculate READY or BLOCKED
-        ↓
-The dashboard displays the updated decision
-```
-### Test and deployment flow
-```text
-Code is pushed to GitHub
-        ↓
-GitHub Actions starts
-        ↓
-Unit, API, and browser tests run
-        ↓
-A Playwright test report is generated
-        ↓
-The live demo deploys only if the tests pass
-```
-
-The browser dashboard and Node.js API both use `calculateReleaseSummary()` from `src/public/release-logic.js`. Keeping the release rules separate from the UI and server makes the behavior easier to test and avoids duplicating business logic.
-
-## Test coverage
-
-| Layer | Purpose |
-| --- | --- |
-| Unit | Verifies release decisions and request validation in isolation |
-| API | Verifies response contracts, state changes, and malformed requests |
-| UI | Verifies the user can move a release from blocked to ready and reset the demo |
-
-## Continuous integration
-
-The workflow in `.github/workflows/quality-and-pages.yml` runs whenever code is pushed or a pull request is opened.
-
-1. Installs the project dependencies and Chromium.
-2. Runs the unit, API, and browser test suites.
-3. Uploads the Playwright report as a workflow artifact.
-4. Deploys the live site and report only after the tests pass.
-
-## Run locally
-
-Local setup is optional because the demo and test report are already published.
-
-```bash
-npm install
-npx playwright install chromium
-npm test
-```
-### To run the application
-```bash
-npm start
-```
-
-Then open `http://127.0.0.1:3000`.
-
-## Repository structure
-
-```text
-src/
-  public/
-    index.html            Dashboard structure and content
-    app.js                Interactive workflow
-    release-logic.js      Shared release rules
-    styles.css            Responsive interface
-  server.js               Node.js server and REST API
-tests/
-  unit/                    Business-rule tests
-  api/                     REST API tests
-  ui/                      Browser workflow tests
-.github/workflows/
-  quality-and-pages.yml   Test, report, and deployment pipeline
-```
-
-## Possible next steps
-
-- Persist release history instead of keeping it in memory
-- Add schema-based API validation
-- Add authentication and role-based permissions
-- Expand test coverage across multiple browsers
-- Add pull-request quality gates and coverage reporting
+Built by [Dillon Olivi](https://www.dillonolivi-gamedesignportfolio.com/) · [GitHub](https://github.com/Dyremoon)
 
 ---
 
-Built by **Dillon Olivi** as an SDET and software engineering portfolio project.
+## What this is
+
+An automated test framework built to check that a real website (my own portfolio site) actually works, every link loads, no broken images, key content stays intact, without a human having to click through it manually after every change.
+
+## What this demonstrates
+
+- **Test automation framework design** — a Page Object Model structure (see `tests/pages/`), the standard pattern for maintainable UI test suites, not a pile of one-off scripts
+- **CI/CD pipeline ownership** — GitHub Actions runs the full suite automatically on every push, plus once a day on a schedule, so regressions get caught even when nobody's actively committing code
+- **Real regression thinking, not just happy-path testing** — includes a content-level regression check (a specific warning message on one page) that would silently disappear in a CMS redesign if nothing were watching for it
+- **Reporting, not just pass/fail** — generates an HTML test report as a build artifact on every run
+
+## Stack
+
+Python · Pytest · Playwright · GitHub Actions
+
+## Related projects
+
+- [steam-dashboard](https://github.com/Dyremoon/steam-dashboard) — full-stack app with a deployed backend and third-party API integration
+
+---
+
+## Architecture
+
+- **`tests/pages/`** — Page Object Model classes, each page's selectors and actions live in one place, so a markup change means fixing one file, not every test
+- **`tests/test_navigation.py`** — nav link and broken-image checks, parametrized across every link from a single dictionary
+- **`tests/test_content.py`** — a real content regression check, not just structural checks
+- **`.github/workflows/tests.yml`** — runs on push, pull request, and a daily schedule, uploads the HTML report as a build artifact
+
+## Running it locally
+
+```bash
+pip install -r requirements.txt
+playwright install --with-deps chromium
+pytest -v
+```
+
+An HTML report is generated at `reports/report.html` after each run.
+
+## A note on AI assistance
+
+I used Claude to help scaffold the initial Page Object Model structure and the GitHub Actions workflow syntax. I wrote and verified the actual test assertions and selectors myself against the live site, and I decided what was worth testing, the content regression check came from knowing my own site's content, not from a template.
+
+## What I'd add next
+
+- Visual regression testing (screenshot diffing) for image-heavy pages
+- API-level tests if the site ever exposes endpoints directly
