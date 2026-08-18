@@ -1,66 +1,83 @@
 # Release Readiness Dashboard
 
-[![Quality Checks](https://github.com/Dyremoon/release-readiness-demo/actions/workflows/quality-and-pages.yml/badge.svg)](https://github.com/Dyremoon/release-readiness-demo/actions/workflows/quality-and-pages.yml)
+A release-readiness application that combines backend logic, automated testing, and CI/CD to determine whether a build is safe to deploy.
 
-[![Live Demo](https://img.shields.io/badge/live_demo-open-6d8cff)](https://dyremoon.github.io/release-readiness-demo/)
+**Live Demo:** [dyremoon.github.io/release-readiness-demo](https://dyremoon.github.io/release-readiness-demo/)
+**Repository:** [github.com/Dyremoon/release-readiness-demo](https://github.com/Dyremoon/release-readiness-demo)
 
-**[Open the live demo](https://dyremoon.github.io/release-readiness-demo/)** 
+## Overview
 
-**[View the automated test report](https://dyremoon.github.io/release-readiness-demo/test-report/)**
+This project models a real release-quality workflow. The application evaluates automated test results and unresolved critical defects, then determines whether a release should be blocked or approved for deployment.
 
-![Release Readiness Dashboard](assets/dashboard-preview.png)
+I built it to demonstrate how backend development, test automation, and CI/CD can work together in a maintainable release workflow.
 
-# Release Readiness Demo
+## Engineering highlights
 
-**[View on GitHub](https://github.com/Dyremoon/release-readiness-demo)** — an automated regression suite that tests a live website end to end, with a CI/CD pipeline running the full suite on every commit and on a daily schedule.
+* Built a Node.js REST API for release state and test-result updates
+* Created reusable JavaScript business logic shared across the frontend and backend
+* Implemented unit, API, and Playwright browser tests
+* Added request validation and error handling
+* Configured GitHub Actions to run automated checks on every change
+* Published automated test reports
+* Deployed the application through GitHub Pages after successful validation
+* Used Git-based development workflows throughout
 
-Built by [Dillon Olivi](https://www.dillonolivi-gamedesignportfolio.com/) · [GitHub](https://github.com/Dyremoon)
+## Tech stack
 
----
+* JavaScript
+* Node.js
+* REST APIs
+* HTML / CSS
+* Playwright
+* GitHub Actions
+* GitHub Pages
 
-## What this is
+## Testing
 
-An automated test framework built to check that a real website (my own portfolio site) actually works, every link loads, no broken images, key content stays intact, without a human having to click through it manually after every change.
+The project uses multiple layers of automated testing:
 
-## What this demonstrates
+**Unit tests**
+Validate release rules and pass-rate calculations.
 
-- **Test automation framework design** — a Page Object Model structure (see `tests/pages/`), the standard pattern for maintainable UI test suites, not a pile of one-off scripts
-- **CI/CD pipeline ownership** — GitHub Actions runs the full suite automatically on every push, plus once a day on a schedule, so regressions get caught even when nobody's actively committing code
-- **Real regression thinking, not just happy-path testing** — includes a content-level regression check (a specific warning message on one page) that would silently disappear in a CMS redesign if nothing were watching for it
-- **Reporting, not just pass/fail** — generates an HTML test report as a build artifact on every run
+**API tests**
+Verify backend responses, updates, and invalid request handling.
 
-## Stack
+**Browser tests**
+Validate the full release workflow through the user interface with Playwright.
 
-Python · Pytest · Playwright · GitHub Actions
+This approach provides coverage at the logic, service, and user-experience levels.
 
-## Related projects
+## CI/CD
 
-- [steam-dashboard](https://github.com/Dyremoon/steam-dashboard) — full-stack app with a deployed backend and third-party API integration
+GitHub Actions automatically installs dependencies, runs the automated test suite, generates test artifacts, and validates the application before deployment.
 
----
+A failed test prevents the workflow from completing successfully, helping catch regressions before they reach the deployed application.
 
-## Architecture
+## Project structure
 
-- **`tests/pages/`** — Page Object Model classes, each page's selectors and actions live in one place, so a markup change means fixing one file, not every test
-- **`tests/test_navigation.py`** — nav link and broken-image checks, parametrized across every link from a single dictionary
-- **`tests/test_content.py`** — a real content regression check, not just structural checks
-- **`.github/workflows/tests.yml`** — runs on push, pull request, and a daily schedule, uploads the HTML report as a build artifact
-
-## Running it locally
-
-```bash
-pip install -r requirements.txt
-playwright install --with-deps chromium
-pytest -v
+```text
+src/
+  public/
+    index.html
+    styles.css
+    app.js
+    release-logic.js
+  server.js
+tests/
+  unit/
+  api/
+  ui/
+.github/
+  workflows/
+    quality-and-pages.yml
 ```
-
-An HTML report is generated at `reports/report.html` after each run.
-
-## A note on AI assistance
-
-I used Claude to help scaffold the initial Page Object Model structure and the GitHub Actions workflow syntax. I wrote and verified the actual test assertions and selectors myself against the live site, and I decided what was worth testing, the content regression check came from knowing my own site's content, not from a template.
 
 ## What I'd add next
 
-- Visual regression testing (screenshot diffing) for image-heavy pages
-- API-level tests if the site ever exposes endpoints directly
+* Integration with a real issue tracker instead of a simulated defect status
+* Expanded test coverage for additional failure scenarios
+* Historical tracking of past release decisions
+
+## About
+
+Built by **Dillon Olivi** as part of my software engineering portfolio, with a focus on backend development, automation, reliable systems, and software quality.
